@@ -185,7 +185,3 @@ flutter pub run build_runner build --delete-conflicting-outputs
 - `assets/images/sand_clock.png`
 
 ---
-
-## Notes
-
-This repository already includes generated files such as `*.g.dart` and `di.config.dart`, so the project can be explored immediately without running code generation first.
