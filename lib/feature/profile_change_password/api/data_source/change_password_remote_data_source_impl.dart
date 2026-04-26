@@ -12,13 +12,11 @@ class ChangePasswordRemoteDataSourceImpl implements ChangePasswordRemoteDataSour
 
   @override
   Future<ChangePasswordResponse> changePassword({
-    required String token,
     required String oldPassword,
     required String password,
     required String rePassword,
   }) =>
       _changePasswordService.changePassword(
-        token,
         ChangePasswordRequest(
           oldPassword: oldPassword,
           password: password,

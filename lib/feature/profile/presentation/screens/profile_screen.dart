@@ -22,8 +22,8 @@ class ProfileScreen extends StatelessWidget {
           listener: (context, state) {
             final cubit = context.read<ProfileCubit>();
 
-            if (state.profile != null) {
-              cubit.fillControllers(state.profile!, force: state.updateSuccess);
+            if (state.user != null) {
+              cubit.fillControllers(state.user!, force: state.updateSuccess);
             }
 
             if (state.updateSuccess) {
@@ -52,12 +52,12 @@ class ProfileScreen extends StatelessWidget {
           builder: (context, state) {
             final cubit = context.read<ProfileCubit>();
 
-            if (state.isLoading1) {
+            if (state.status == ProfileStatus.loading) {
               return const Center(
                   child: CircularProgressIndicator(color: ColorManager.primeColor));
             }
 
-            if (state.errorMessage1 != null) {
+            if (state.status == ProfileStatus.error && state.errorMessage != null) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
                     const Icon(Icons.error_outline,
                         size: 60, color: ColorManager.errorColor),
                     const SizedBox(height: 16),
-                    Text(state.errorMessage1!,
+                    Text(state.errorMessage!,
                         style: const TextStyle(color: ColorManager.greyColor)),
                     TextButton(
                       onPressed: () => cubit.getProfile(),
@@ -80,7 +80,6 @@ class ProfileScreen extends StatelessWidget {
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                // Stunning Modern Header with Avatar
                 SliverAppBar(
                   expandedHeight: 250,
                   pinned: true,
@@ -126,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
                         duration: const Duration(milliseconds: 200),
                         opacity: isCollapsed ? 1.0 : 0.0,
                         child: Text(
-                          '${state.profile?.firstName ?? ""} ${state.profile?.lastName ?? ""}',
+                          '${state.user?.firstName ?? ""} ${state.user?.lastName ?? ""}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -138,7 +137,6 @@ class ProfileScreen extends StatelessWidget {
                     background: Stack(
                       fit: StackFit.expand,
                       children: [
-                        // Gradient Background
                         Container(
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
@@ -148,7 +146,6 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // Abstract decorative shapes
                         Positioned(
                           top: -50,
                           right: -50,
@@ -157,8 +154,6 @@ class ProfileScreen extends StatelessWidget {
                             backgroundColor: Colors.white.withValues(alpha: 0.05),
                           ),
                         ),
-
-                        // Expanded Profile Content
                         Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -167,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
                               _buildAvatar(state, size: 55),
                               const SizedBox(height: 16),
                               Text(
-                                '${state.profile?.firstName ?? ""} ${state.profile?.lastName ?? ""}',
+                                '${state.user?.firstName ?? ""} ${state.user?.lastName ?? ""}',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 22,
@@ -179,7 +174,7 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                state.profile?.email ?? "",
+                                state.user?.email ?? "",
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 14,
@@ -195,8 +190,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                // Profile Form
                 SliverToBoxAdapter(
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -259,8 +252,6 @@ class ProfileScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           _buildPasswordField(context),
                           const SizedBox(height: 48),
-
-                          // Update Button
                           SizedBox(
                             width: double.infinity,
                             height: 56,
@@ -443,7 +434,6 @@ class ProfileScreen extends StatelessWidget {
                 color: ColorManager.primeColor,
                 fontWeight: FontWeight.bold,
               ),
-
             ),
           ),
         ],

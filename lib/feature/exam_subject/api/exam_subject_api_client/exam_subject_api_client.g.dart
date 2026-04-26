@@ -21,13 +21,11 @@ class _ExamSubjectApiClient implements ExamSubjectApiClient {
 
   @override
   Future<ExamSubjectResponse> getExamsOnSubject({
-    required String token,
     required String subjectId,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'subject': subjectId};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ExamSubjectResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)

@@ -1,14 +1,31 @@
-import 'package:exam/config/base_state/base_state.dart';
+import 'package:equatable/equatable.dart';
 import 'package:exam/feature/auth/register/domain/model/register_details.dart';
 
-class RegisterState {
-  final BaseState<RegisterDetails>? registerState;
+enum RegisterStatus { initial, loading, success, error }
 
-  const RegisterState({this.registerState});
+class RegisterState extends Equatable {
+  final RegisterStatus status;
+  final RegisterDetails? result;
+  final String? errorMessage;
 
-  RegisterState copyWith({BaseState<RegisterDetails>? registerState}) {
+  const RegisterState({
+    this.status = RegisterStatus.initial,
+    this.result,
+    this.errorMessage,
+  });
+
+  RegisterState copyWith({
+    RegisterStatus? status,
+    RegisterDetails? result,
+    String? errorMessage,
+  }) {
     return RegisterState(
-      registerState: registerState ?? this.registerState,
+      status: status ?? this.status,
+      result: result ?? this.result,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, result, errorMessage];
 }

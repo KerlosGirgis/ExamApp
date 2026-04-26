@@ -10,8 +10,8 @@ class ExploreRemoteDataSourceImpl implements ExploreRemoteDatasource {
   ExploreRemoteDataSourceImpl(this.exploreService);
 
   @override
-  Future<List<SubjectModelDto>> getAllSubject({required String token}) async {
-    final response = await exploreService.getAllSubjects(token);
+  Future<List<SubjectModelDto>> getAllSubject() async {
+    final response = await exploreService.getAllSubjects();
     return response.subjects ?? [];
   }
 }

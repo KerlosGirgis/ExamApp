@@ -155,11 +155,11 @@ class _ExamPageState extends State<ExamPage> {
         ],
         child: BlocBuilder<ExamBloc, ExamState>(
           builder: (context, state) {
-            if (state.isLoading) {
+            if (state.status == ExamStatus.loading) {
               return const Center(child: CircularProgressIndicator(color: ColorManager.primeColor));
             }
 
-            if (state.errorMessage != null) {
+            if (state.status == ExamStatus.error && state.errorMessage != null) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),

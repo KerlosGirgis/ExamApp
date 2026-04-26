@@ -1,16 +1,31 @@
-import 'package:exam/config/base_state/base_state.dart';
+import 'package:equatable/equatable.dart';
 import 'package:exam/feature/profile_change_password/domain/model/change_password_details.dart';
 
-class ChangePasswordState {
-  final BaseState<ChangePasswordDetails>? changePasswordState;
+enum ChangePasswordStatus { initial, loading, success, error }
 
-  const ChangePasswordState({this.changePasswordState});
+class ChangePasswordState extends Equatable {
+  final ChangePasswordStatus status;
+  final ChangePasswordDetails? result;
+  final String? errorMessage;
+
+  const ChangePasswordState({
+    this.status = ChangePasswordStatus.initial,
+    this.result,
+    this.errorMessage,
+  });
 
   ChangePasswordState copyWith({
-    BaseState<ChangePasswordDetails>? changePasswordState,
+    ChangePasswordStatus? status,
+    ChangePasswordDetails? result,
+    String? errorMessage,
   }) {
     return ChangePasswordState(
-      changePasswordState: changePasswordState ?? this.changePasswordState,
+      status: status ?? this.status,
+      result: result ?? this.result,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, result, errorMessage];
 }

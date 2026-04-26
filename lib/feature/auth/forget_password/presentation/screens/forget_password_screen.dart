@@ -10,7 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ForgetPasswordScreen extends StatelessWidget {
   const ForgetPasswordScreen({super.key});
 
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ForgetPasswordCubit>();
@@ -19,16 +18,16 @@ class ForgetPasswordScreen extends StatelessWidget {
       backgroundColor: const Color(0xffF8F9FB),
       body: BlocConsumer<ForgetPasswordCubit, ForgetPasswordState>(
         listener: (context, state) {
-          if (state.forgetPassword != null) {
+          if (state.status == ForgetPasswordStatus.success) {
             Navigator.pushNamed(
               context,
               AppRoutes.verificationCodeScreen,
               arguments: cubit.emailController.text,
             );
-          } else if (state.errorMessage1 != null) {
+          } else if (state.status == ForgetPasswordStatus.error && state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.errorMessage1!),
+                content: Text(state.errorMessage!),
                 backgroundColor: ColorManager.errorColor,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -36,6 +35,7 @@ class ForgetPasswordScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
+          final isLoading = state.status == ForgetPasswordStatus.loading;
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
@@ -78,13 +78,13 @@ class ForgetPasswordScreen extends StatelessWidget {
                           width: double.infinity,
                           height: 56,
                           child: CustomButton(
-                            title: state.isLoading1 ? 'Sending...' : 'Continue',
-                            onPressed: state.isLoading1
+                            title: isLoading ? 'Sending...' : 'Continue',
+                            onPressed: isLoading
                                 ? null
                                 : () {
                                     cubit.forgetPassword();
                                   },
-                            isEnabled: !state.isLoading1,
+                            isEnabled: !isLoading,
                           ),
                         ),
                       ],

@@ -20,11 +20,10 @@ class _ProfileApiClient implements ProfileApiClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ProfileResponse> getUserProfile(String token) async {
+  Future<ProfileResponse> getUserProfile() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ProfileResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)
@@ -48,14 +47,10 @@ class _ProfileApiClient implements ProfileApiClient {
   }
 
   @override
-  Future<ProfileResponse> editProfile(
-    String token,
-    EditProfileRequest request,
-  ) async {
+  Future<ProfileResponse> editProfile(EditProfileRequest request) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(request.toJson());
     final _options = _setStreamType<ProfileResponse>(

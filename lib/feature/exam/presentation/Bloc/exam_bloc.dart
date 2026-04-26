@@ -29,7 +29,7 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
     GetExamQuestionsEvent event,
     Emitter<ExamState> emit,
   ) async {
-    emit(state.copyWith(isLoadingParam: true, errorMessageParam: null));
+    emit(state.copyWith(status: ExamStatus.loading, errorMessage: null));
 
     final result = await _getExamQuestionsUseCase(event.examId);
 
@@ -39,20 +39,20 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
         final totalSeconds = durationMinutes * 60;
         
         emit(state.copyWith(
-          isLoadingParam: false,
-          dataParam: data,
-          currentIndexParam: 0,
-          remainingSecondsParam: totalSeconds,
-          totalDurationSecondsParam: totalSeconds,
-          timerStatusParam: TimerStatus.running,
+          status: ExamStatus.success,
+          data: data,
+          currentIndex: 0,
+          remainingSeconds: totalSeconds,
+          totalDurationSeconds: totalSeconds,
+          timerStatus: TimerStatus.running,
         ));
         
         _startTimer(totalSeconds);
         
       case ErrorResponse(errorMessage: var message):
         emit(state.copyWith(
-          isLoadingParam: false,
-          errorMessageParam: message,
+          status: ExamStatus.error,
+          errorMessage: message,
         ));
     }
   }
@@ -68,8 +68,8 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
     if (event.duration <= 0) {
       _timer?.cancel();
       emit(state.copyWith(
-        remainingSecondsParam: 0,
-        timerStatusParam: TimerStatus.finished,
+        remainingSeconds: 0,
+        timerStatus: TimerStatus.finished,
       ));
     } else {
       final status = event.duration < (state.totalDurationSeconds / 2)
@@ -77,8 +77,8 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
           : TimerStatus.running;
           
       emit(state.copyWith(
-        remainingSecondsParam: event.duration,
-        timerStatusParam: status,
+        remainingSeconds: event.duration,
+        timerStatus: status,
       ));
     }
   }
@@ -86,20 +86,20 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
   void _onNextQuestion(NextQuestionEvent event, Emitter<ExamState> emit) {
     if (state.data?.questions != null &&
         state.currentIndex < state.data!.questions!.length - 1) {
-      emit(state.copyWith(currentIndexParam: state.currentIndex + 1));
+      emit(state.copyWith(currentIndex: state.currentIndex + 1));
     }
   }
 
   void _onPreviousQuestion(PreviousQuestionEvent event, Emitter<ExamState> emit) {
     if (state.currentIndex > 0) {
-      emit(state.copyWith(currentIndexParam: state.currentIndex - 1));
+      emit(state.copyWith(currentIndex: state.currentIndex - 1));
     }
   }
 
   void _onUpdateAnswer(UpdateAnswerEvent event, Emitter<ExamState> emit) {
     final newAnswers = Map<int, List<String>>.from(state.answers);
     newAnswers[state.currentIndex] = event.selectedValues;
-    emit(state.copyWith(answersParam: newAnswers));
+    emit(state.copyWith(answers: newAnswers));
   }
 
   Future<void> _onFinishExam(FinishExamEvent event, Emitter<ExamState> emit) async {
@@ -133,23 +133,6 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
       subjectId = firstQuestion.exam!.subject;
     }
 
-    final examData = {
-      'score': correctAnswersCount,
-      'total': questions.length,
-      'date': DateTime.now().toIso8601String(),
-      'examTitle': examTitle,
-      'subjectId': subjectId,
-      'subjectName': subjectName,
-      'subjectIcon': subjectIcon,
-      'questions': questions.map((q) => {
-        'id': q.id,
-        'question': q.question,
-        'answers': q.answers?.map((a) => {'answer': a.answer, 'key': a.key}).toList(),
-        'correct': q.correct,
-      }).toList(),
-      'userAnswers': state.answers.map((key, value) => MapEntry(key.toString(), value)),
-    };
-
     final resultEntity = ExamResultEntity(
       uid: DateTime.now().millisecondsSinceEpoch.toString(),
       score: correctAnswersCount,
@@ -163,8 +146,8 @@ class ExamBloc extends Bloc<ExamEvent, ExamState> {
       userAnswers: Map.from(state.answers),
     );
 
-    await _storeExamResultUseCase(examData);
-    emit(state.copyWith(scoreParam: correctAnswersCount, resultParam: resultEntity));
+    await _storeExamResultUseCase(resultEntity);
+    emit(state.copyWith(score: correctAnswersCount, result: resultEntity));
   }
 
   @override

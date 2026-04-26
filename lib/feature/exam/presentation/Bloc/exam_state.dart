@@ -1,10 +1,16 @@
+import 'package:equatable/equatable.dart';
 import '../../../results/domain/models/exam_result_entity.dart';
-import '../../../../config/base_state/base_state.dart';
 import '../../domain/models/exam_model.dart';
 
 enum TimerStatus { initial, running, lowTime, finished }
 
-class ExamState extends BaseState<ExamDetails> {
+enum ExamStatus { initial, loading, success, error }
+
+class ExamState extends Equatable {
+  final ExamStatus status;
+  final String? errorMessage;
+  final ExamDetails? data;
+  
   final int currentIndex;
   final Map<int, List<String>> answers;
   final int? score;
@@ -13,10 +19,10 @@ class ExamState extends BaseState<ExamDetails> {
   final int totalDurationSeconds;
   final TimerStatus timerStatus;
 
-  ExamState({
-    super.isLoading,
-    super.errorMessage,
-    super.data,
+  const ExamState({
+    this.status = ExamStatus.initial,
+    this.errorMessage,
+    this.data,
     this.currentIndex = 0,
     this.answers = const {},
     this.score,
@@ -26,32 +32,31 @@ class ExamState extends BaseState<ExamDetails> {
     this.timerStatus = TimerStatus.initial,
   });
 
-  factory ExamState.initial() => ExamState();
+  factory ExamState.initial() => const ExamState();
 
-  @override
   ExamState copyWith({
-    bool? isLoadingParam,
-    String? errorMessageParam,
-    ExamDetails? dataParam,
-    int? currentIndexParam,
-    Map<int, List<String>>? answersParam,
-    int? scoreParam,
-    ExamResultEntity? resultParam,
-    int? remainingSecondsParam,
-    int? totalDurationSecondsParam,
-    TimerStatus? timerStatusParam,
+    ExamStatus? status,
+    String? errorMessage,
+    ExamDetails? data,
+    int? currentIndex,
+    Map<int, List<String>>? answers,
+    int? score,
+    ExamResultEntity? result,
+    int? remainingSeconds,
+    int? totalDurationSeconds,
+    TimerStatus? timerStatus,
   }) {
     return ExamState(
-      isLoading: isLoadingParam ?? isLoading,
-      errorMessage: errorMessageParam ?? errorMessage,
-      data: dataParam ?? data,
-      currentIndex: currentIndexParam ?? currentIndex,
-      answers: answersParam ?? answers,
-      score: scoreParam ?? score,
-      result: resultParam ?? result,
-      remainingSeconds: remainingSecondsParam ?? remainingSeconds,
-      totalDurationSeconds: totalDurationSecondsParam ?? totalDurationSeconds,
-      timerStatus: timerStatusParam ?? timerStatus,
+      status: status ?? this.status,
+      errorMessage: errorMessage ?? this.errorMessage,
+      data: data ?? this.data,
+      currentIndex: currentIndex ?? this.currentIndex,
+      answers: answers ?? this.answers,
+      score: score ?? this.score,
+      result: result ?? this.result,
+      remainingSeconds: remainingSeconds ?? this.remainingSeconds,
+      totalDurationSeconds: totalDurationSeconds ?? this.totalDurationSeconds,
+      timerStatus: timerStatus ?? this.timerStatus,
     );
   }
 
@@ -73,4 +78,18 @@ class ExamState extends BaseState<ExamDetails> {
   bool get isFirstQuestion => currentIndex == 0;
   bool get isLastQuestion =>
       data?.questions != null && currentIndex == data!.questions!.length - 1;
+
+  @override
+  List<Object?> get props => [
+        status,
+        errorMessage,
+        data,
+        currentIndex,
+        answers,
+        score,
+        result,
+        remainingSeconds,
+        totalDurationSeconds,
+        timerStatus,
+      ];
 }

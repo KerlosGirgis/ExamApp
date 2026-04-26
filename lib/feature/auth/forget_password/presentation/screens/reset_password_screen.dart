@@ -25,7 +25,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       backgroundColor: const Color(0xffF8F9FB),
       body: BlocConsumer<ResetPasswordCubit, ResetPasswordState>(
         listener: (context, state) {
-          if (state.isSuccess) {
+          if (state.status == ResetPasswordStatus.success) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text("Password Reset Successfully!"),
@@ -39,7 +39,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               (route) => false,
             );
           }
-          if (state.errorMessage != null) {
+          if (state.status == ResetPasswordStatus.error && state.errorMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.errorMessage!),
@@ -50,6 +50,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           }
         },
         builder: (context, state) {
+          final isLoading = state.status == ResetPasswordStatus.loading;
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
@@ -111,8 +112,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           width: double.infinity,
                           height: 56,
                           child: CustomButton(
-                            title: state.isLoading ? 'Updating...' : 'Continue',
-                            onPressed: state.isLoading
+                            title: isLoading ? 'Updating...' : 'Continue',
+                            onPressed: isLoading
                                 ? null
                                 : () {
                                     cubit.resetPassword(
@@ -120,7 +121,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                       cubit.passwordController.text,
                                     );
                                   },
-                            isEnabled: !state.isLoading,
+                            isEnabled: !isLoading,
                           ),
                         ),
                       ],

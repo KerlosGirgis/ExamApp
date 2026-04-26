@@ -150,6 +150,7 @@ import '../../feature/results/domain/use_cases/get_saved_exams_use_case.dart'
 import '../../feature/results/domain/use_cases/get_subject_use_case.dart'
     as _i929;
 import '../../feature/results/presentation/bloc/results_bloc.dart' as _i1071;
+import '../dio/auth_interceptor.dart' as _i839;
 import '../dio/dio_module.dart' as _i977;
 import 'storage_module.dart' as _i371;
 
@@ -163,13 +164,27 @@ extension GetItInjectableX on _i174.GetIt {
     final storageModule = _$StorageModule();
     final dioModule = _$DioModule();
     gh.singleton<_i558.FlutterSecureStorage>(() => storageModule.storage);
-    gh.singleton<_i361.Dio>(() => dioModule.dio);
-    gh.factory<_i493.LoginRemoteDataSource>(
-      () => _i359.LoginRemoteDataSourceImpl(gh<_i361.Dio>()),
-    );
     gh.factory<_i637.HiveStorageContract>(() => _i526.HiveStorageImpl());
     gh.factory<_i108.SecureStorage>(
       () => _i108.SecureStorageImpl(gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.factory<_i51.LoginLocalDataSource>(
+      () => _i51.LoginLocalDataSourceImpl(gh<_i108.SecureStorage>()),
+    );
+    gh.factory<_i839.AuthInterceptor>(
+      () => _i839.AuthInterceptor(gh<_i108.SecureStorage>()),
+    );
+    gh.factory<_i1012.ExamLocalDataSourceContract>(
+      () => _i840.ExamLocalDataSourceImpl(gh<_i637.HiveStorageContract>()),
+    );
+    gh.factory<_i251.ResultsLocalDataSourceContract>(
+      () => _i803.ResultsLocalDataSourceImpl(gh<_i637.HiveStorageContract>()),
+    );
+    gh.singleton<_i361.Dio>(
+      () => dioModule.getDio(gh<_i839.AuthInterceptor>()),
+    );
+    gh.factory<_i493.LoginRemoteDataSource>(
+      () => _i359.LoginRemoteDataSourceImpl(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i620.RegisterApiService>(
       () => _i620.RegisterApiService(gh<_i361.Dio>()),
@@ -196,9 +211,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i365.ProfileApiClient>(
       () => _i365.ProfileApiClient(gh<_i361.Dio>()),
     );
-    gh.factory<_i51.LoginLocalDataSource>(
-      () => _i51.LoginLocalDataSourceImpl(gh<_i108.SecureStorage>()),
-    );
     gh.factory<_i643.ChangePasswordRemoteDataSource>(
       () => _i416.ChangePasswordRemoteDataSourceImpl(
         gh<_i225.ChangePasswordService>(),
@@ -212,6 +224,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i439.ForgetPasswordApiClient>(),
       ),
     );
+    gh.factory<_i208.ProfileRemoteDataSourceContract>(
+      () => _i711.ProfileRemoteDataSourceImpl(gh<_i365.ProfileApiClient>()),
+    );
     gh.factory<_i38.ChangePasswordRepo>(
       () => _i942.ChangePasswordRepoImpl(
         gh<_i643.ChangePasswordRemoteDataSource>(),
@@ -223,29 +238,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i32.ForgetPasswordRemoteDataSourcesContract>(),
       ),
     );
-    gh.factory<_i679.ExploreRepo>(
-      () => _i495.ExploreRepoImp(
-        gh<_i407.ExploreRemoteDatasource>(),
-        gh<_i108.SecureStorage>(),
-      ),
-    );
-    gh.factory<_i1012.ExamLocalDataSourceContract>(
-      () => _i840.ExamLocalDataSourceImpl(gh<_i637.HiveStorageContract>()),
-    );
-    gh.factory<_i251.ResultsLocalDataSourceContract>(
-      () => _i803.ResultsLocalDataSourceImpl(gh<_i637.HiveStorageContract>()),
-    );
-    gh.factory<_i208.ProfileRemoteDataSourceContract>(
-      () => _i711.ProfileRemoteDataSourceImpl(
-        gh<_i365.ProfileApiClient>(),
-        gh<_i108.SecureStorage>(),
-      ),
-    );
     gh.factory<_i704.ResultsRemoteDataSourceContract>(
-      () => _i649.ResultsRemoteDataSourceImpl(
-        gh<_i434.ResultsApiClient>(),
-        gh<_i108.SecureStorage>(),
+      () => _i649.ResultsRemoteDataSourceImpl(gh<_i434.ResultsApiClient>()),
+    );
+    gh.factory<_i358.ResultsRepoContract>(
+      () => _i1016.ResultsRepoImpl(
+        gh<_i251.ResultsLocalDataSourceContract>(),
+        gh<_i704.ResultsRemoteDataSourceContract>(),
       ),
+    );
+    gh.factory<_i191.ExamRemoteDataSourceContract>(
+      () => _i589.ExamRemoteDataSourceImpl(gh<_i922.ExamApiClient>()),
     );
     gh.factory<_i914.LoginRepository>(
       () => _i393.LoginRepositoryImpl(
@@ -253,11 +256,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i51.LoginLocalDataSource>(),
       ),
     );
+    gh.factory<_i679.ExploreRepo>(
+      () => _i495.ExploreRepoImp(gh<_i407.ExploreRemoteDatasource>()),
+    );
     gh.factory<_i944.ForgetPasswordUseCase>(
       () => _i944.ForgetPasswordUseCase(gh<_i907.ForgetPasswordRepoContract>()),
     );
     gh.factory<_i755.RegisterRemoteDatasourceContract>(
       () => _i568.RegisterRemoteDatasourceImpl(gh<_i620.RegisterApiService>()),
+    );
+    gh.factory<_i345.ExamRepoContract>(
+      () => _i94.ExamRepoImpl(
+        gh<_i191.ExamRemoteDataSourceContract>(),
+        gh<_i1012.ExamLocalDataSourceContract>(),
+      ),
     );
     gh.lazySingleton<_i756.ResetPasswordUseCase>(
       () => _i756.ResetPasswordUseCase(gh<_i907.ForgetPasswordRepoContract>()),
@@ -274,11 +286,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i334.ProfileRepoContract>(
       () => _i341.ProfileRepoImpl(gh<_i208.ProfileRemoteDataSourceContract>()),
     );
-    gh.factory<_i191.ExamRemoteDataSourceContract>(
-      () => _i589.ExamRemoteDataSourceImpl(
-        gh<_i922.ExamApiClient>(),
-        gh<_i108.SecureStorage>(),
-      ),
+    gh.factory<_i987.GetSavedExamsUseCase>(
+      () => _i987.GetSavedExamsUseCase(gh<_i358.ResultsRepoContract>()),
+    );
+    gh.factory<_i929.GetSubjectUseCase>(
+      () => _i929.GetSubjectUseCase(gh<_i358.ResultsRepoContract>()),
+    );
+    gh.factory<_i43.GetExamQuestionsUseCase>(
+      () => _i43.GetExamQuestionsUseCase(gh<_i345.ExamRepoContract>()),
+    );
+    gh.factory<_i307.StoreExamResultUseCase>(
+      () => _i307.StoreExamResultUseCase(gh<_i345.ExamRepoContract>()),
     );
     gh.factory<_i777.ForgetPasswordCubit>(
       () => _i777.ForgetPasswordCubit(gh<_i944.ForgetPasswordUseCase>()),
@@ -309,14 +327,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i51.LoginLocalDataSource>(),
       ),
     );
+    gh.factory<_i1071.ResultsBloc>(
+      () => _i1071.ResultsBloc(gh<_i987.GetSavedExamsUseCase>()),
+    );
     gh.factory<_i757.ChangePasswordCubit>(
       () => _i757.ChangePasswordCubit(gh<_i529.ChangePasswordUseCase>()),
-    );
-    gh.factory<_i358.ResultsRepoContract>(
-      () => _i1016.ResultsRepoImpl(
-        gh<_i251.ResultsLocalDataSourceContract>(),
-        gh<_i704.ResultsRemoteDataSourceContract>(),
-      ),
     );
     gh.factory<_i696.ExploreCubit>(
       () => _i696.ExploreCubit(gh<_i281.SubjectsUseCase>()),
@@ -330,35 +345,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1036.ResetPasswordCubit>(
       () => _i1036.ResetPasswordCubit(gh<_i756.ResetPasswordUseCase>()),
     );
-    gh.factory<_i345.ExamRepoContract>(
-      () => _i94.ExamRepoImpl(
-        gh<_i191.ExamRemoteDataSourceContract>(),
-        gh<_i1012.ExamLocalDataSourceContract>(),
-      ),
-    );
     gh.factory<_i930.ExamSubjectUseCase>(
       () => _i930.ExamSubjectUseCase(gh<_i1010.ExamSubjectRepoContract>()),
     );
-    gh.factory<_i987.GetSavedExamsUseCase>(
-      () => _i987.GetSavedExamsUseCase(gh<_i358.ResultsRepoContract>()),
-    );
-    gh.factory<_i929.GetSubjectUseCase>(
-      () => _i929.GetSubjectUseCase(gh<_i358.ResultsRepoContract>()),
-    );
-    gh.factory<_i43.GetExamQuestionsUseCase>(
-      () => _i43.GetExamQuestionsUseCase(gh<_i345.ExamRepoContract>()),
-    );
-    gh.factory<_i307.StoreExamResultUseCase>(
-      () => _i307.StoreExamResultUseCase(gh<_i345.ExamRepoContract>()),
+    gh.factory<_i635.ExamBloc>(
+      () => _i635.ExamBloc(
+        gh<_i43.GetExamQuestionsUseCase>(),
+        gh<_i307.StoreExamResultUseCase>(),
+      ),
     );
     gh.factory<_i198.RegisterUseCase>(
       () => _i198.RegisterUseCase(gh<_i628.RegisterRepoContract>()),
     );
     gh.factory<_i870.ExamSubjectCubit>(
       () => _i870.ExamSubjectCubit(gh<_i930.ExamSubjectUseCase>()),
-    );
-    gh.factory<_i1071.ResultsBloc>(
-      () => _i1071.ResultsBloc(gh<_i987.GetSavedExamsUseCase>()),
     );
     gh.factory<_i784.ProfileCubit>(
       () => _i784.ProfileCubit(
@@ -370,12 +370,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i583.RegisterCubit>(
       () => _i583.RegisterCubit(gh<_i198.RegisterUseCase>()),
-    );
-    gh.factory<_i635.ExamBloc>(
-      () => _i635.ExamBloc(
-        gh<_i43.GetExamQuestionsUseCase>(),
-        gh<_i307.StoreExamResultUseCase>(),
-      ),
     );
     return this;
   }

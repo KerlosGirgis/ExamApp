@@ -157,9 +157,9 @@ class _RegisterFormState extends State<RegisterForm> {
           ),
           const SizedBox(height: 40),
           BlocBuilder<RegisterCubit, RegisterState>(
-            buildWhen: (prev, curr) => prev.registerState?.isLoading != curr.registerState?.isLoading,
+            buildWhen: (prev, curr) => prev.status != curr.status,
             builder: (context, state) {
-              final isLoading = state.registerState?.isLoading ?? false;
+              final isLoading = state.status == RegisterStatus.loading;
               return SizedBox(
                 width: double.infinity,
                 height: 56,

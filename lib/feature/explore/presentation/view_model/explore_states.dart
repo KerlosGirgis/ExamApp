@@ -1,12 +1,31 @@
-import 'package:exam/config/base_state/base_state.dart';
+import 'package:equatable/equatable.dart';
 import 'package:exam/feature/explore/domain/model/subject_entity.dart';
 
-class ExploreStates {
-  final BaseState<List<SubjectEntity>>? exploreState;
+enum ExploreStatus { initial, loading, success, error }
 
-  const ExploreStates({this.exploreState});
+class ExploreStates extends Equatable {
+  final ExploreStatus status;
+  final List<SubjectEntity>? subjects;
+  final String? errorMessage;
 
-  ExploreStates copyWith({BaseState<List<SubjectEntity>>? exploreState}) {
-    return ExploreStates(exploreState: exploreState ?? this.exploreState);
+  const ExploreStates({
+    this.status = ExploreStatus.initial,
+    this.subjects,
+    this.errorMessage,
+  });
+
+  ExploreStates copyWith({
+    ExploreStatus? status,
+    List<SubjectEntity>? subjects,
+    String? errorMessage,
+  }) {
+    return ExploreStates(
+      status: status ?? this.status,
+      subjects: subjects ?? this.subjects,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
   }
+
+  @override
+  List<Object?> get props => [status, subjects, errorMessage];
 }

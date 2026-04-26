@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../config/base_response/base_response.dart';
 import '../../../../core/utils/error_handler.dart';
+import '../../../results/domain/models/exam_result_entity.dart';
 import '../../domain/models/exam_model.dart';
 import '../../domain/repo/exam_repo_contract.dart';
 import '../data_sources/exam_local_data_source_contract.dart';
@@ -25,7 +26,7 @@ class ExamRepoImpl implements ExamRepoContract {
   }
 
   @override
-  Future<void> saveExamResult(Map<String, dynamic> result) async {
+  Future<void> saveExamResult(ExamResultEntity result) async {
     await _localDataSource.saveExamResult(result);
   }
 }

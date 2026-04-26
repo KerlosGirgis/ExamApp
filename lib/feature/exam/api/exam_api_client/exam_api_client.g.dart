@@ -20,11 +20,10 @@ class _ExamApiClient implements ExamApiClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ExamResponseDto> getExamQuestions(String token, String examId) async {
+  Future<ExamResponseDto> getExamQuestions(String examId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'exam': examId};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ExamResponseDto>(
       Options(method: 'GET', headers: _headers, extra: _extra)

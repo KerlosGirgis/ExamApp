@@ -14,19 +14,15 @@ class ExplorePageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ExploreCubit, ExploreStates>(
-      listenWhen: (prev, curr) =>
-          prev.exploreState?.errorMessage != curr.exploreState?.errorMessage,
+      listenWhen: (prev, curr) => prev.errorMessage != curr.errorMessage,
       listener: (context, state) {
-        final explore = state.exploreState;
-        if (explore?.errorMessage != null) {
+        if (state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(explore!.errorMessage!)),
+            SnackBar(content: Text(state.errorMessage!)),
           );
         }
       },
       builder: (context, state) {
-        final explore = state.exploreState;
-
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
@@ -60,13 +56,13 @@ class ExplorePageBody extends StatelessWidget {
                 ),
               ),
             ),
-            if (explore?.isLoading ?? false)
+            if (state.status == ExploreStatus.loading)
               const SliverFillRemaining(
                 child: Center(
                   child: CircularProgressIndicator(color: ColorManager.primeColor),
                 ),
               )
-            else if (explore?.data?.isEmpty ?? true)
+            else if (state.subjects == null || state.subjects!.isEmpty)
               const SliverFillRemaining(
                 child: Center(
                   child: Text(
@@ -87,20 +83,20 @@ class ExplorePageBody extends StatelessWidget {
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final subject = explore!.data?[index];
+                      final subject = state.subjects![index];
                       return SubjectCard(
                         subject: subject,
                         onTap: () {
-                          if (subject?.id != null) {
+                          if (subject.id != null) {
                             Navigator.of(context).pushNamed(
                               AppRoutes.subjectExamScreen,
-                              arguments: subject!.id,
+                              arguments: subject.id,
                             );
                           }
                         },
                       );
                     },
-                    childCount: explore?.data?.length ?? 0,
+                    childCount: state.subjects!.length,
                   ),
                 ),
               ),

@@ -36,11 +36,11 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: const Color(0xffF8F9FB),
       body: BlocListener<LoginBloc, LoginState>(
         listener: (context, state) {
-          if (state.isSuccess) {
+          if (state.status == LoginStatus.success) {
             Navigator.pushNamedAndRemoveUntil(context, AppRoutes.explore, (route) => false);
           }
 
-          if (state.isError) {
+          if (state.status == LoginStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.errorMessage ?? 'An error occurred'),
@@ -138,12 +138,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 40),
                       BlocBuilder<LoginBloc, LoginState>(
                         builder: (context, state) {
+                          final isLoading = state.status == LoginStatus.loading;
                           return SizedBox(
                             width: double.infinity,
                             height: 56,
                             child: CustomButton(
-                              title: state.isLoading ? 'Logging in...' : 'Login',
-                              onPressed: state.isLoading
+                              title: isLoading ? 'Logging in...' : 'Login',
+                              onPressed: isLoading
                                   ? null
                                   : () {
                                       if (_formKey.currentState!.validate()) {
@@ -156,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         );
                                       }
                                     },
-                              isEnabled: !state.isLoading,
+                              isEnabled: !isLoading,
                             ),
                           );
                         },

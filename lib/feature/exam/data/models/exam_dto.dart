@@ -25,7 +25,7 @@ class ExamResponseDto {
   }
 }
 
-@JsonSerializable()
+@JsonSerializable(explicitToJson: true)
 class QuestionDto {
   @JsonKey(name: "_id")
   final String? id;
@@ -60,6 +60,21 @@ class QuestionDto {
 
   Map<String, dynamic> toJson() => _$QuestionDtoToJson(this);
 
+  factory QuestionDto.fromEntity(QuestionEntity entity) {
+    return QuestionDto(
+      id: entity.id,
+      question: entity.question,
+      answers: entity.answers?.map((e) => AnswerDto.fromEntity(e)).toList(),
+      type: entity.type,
+      correct: entity.correct,
+      subject: entity.subject,
+      exam: entity.exam != null ? ExamDto.fromEntity(entity.exam!) : null,
+      createdAt: entity.createdAt,
+    );
+  }
+
+  QuestionEntity toEntity() => toDomain();
+
   QuestionEntity toDomain() {
     return QuestionEntity(
       id: id,
@@ -88,6 +103,15 @@ class AnswerDto {
 
   Map<String, dynamic> toJson() => _$AnswerDtoToJson(this);
 
+  factory AnswerDto.fromEntity(AnswerEntity entity) {
+    return AnswerDto(
+      answer: entity.answer,
+      key: entity.key,
+    );
+  }
+
+  AnswerEntity toEntity() => toDomain();
+
   AnswerEntity toDomain() {
     return AnswerEntity(
       answer: answer,
@@ -96,7 +120,7 @@ class AnswerDto {
   }
 }
 
-@JsonSerializable()
+@JsonSerializable(explicitToJson: true)
 class ExamDto {
   @JsonKey(name: "_id")
   final String? id;
@@ -127,6 +151,20 @@ class ExamDto {
       _$ExamDtoFromJson(json);
 
   Map<String, dynamic> toJson() => _$ExamDtoToJson(this);
+
+  factory ExamDto.fromEntity(ExamEntity entity) {
+    return ExamDto(
+      id: entity.id,
+      title: entity.title,
+      duration: entity.duration,
+      subject: entity.subject,
+      numberOfQuestions: entity.numberOfQuestions,
+      active: entity.active,
+      createdAt: entity.createdAt,
+    );
+  }
+
+  ExamEntity toEntity() => toDomain();
 
   ExamEntity toDomain() {
     return ExamEntity(

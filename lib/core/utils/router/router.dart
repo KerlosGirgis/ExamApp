@@ -28,145 +28,144 @@ import '../../../feature/auth/login/presentation/screens/login_screen.dart';
 
 class RoutesManager {
   static Route? router(RouteSettings settings) {
-    try {
-      switch (settings.name) {
-        case AppRoutes.forgetPasswordScreen:
-          {
-            return CupertinoPageRoute(
-              builder: (context) => MultiBlocProvider(
-                providers: [
-                  BlocProvider<ForgetPasswordCubit>(
-                    create: (context) => getIt<ForgetPasswordCubit>(),
-                  ),
-                  BlocProvider<VerificationCubit>(
-                    create: (context) => getIt<VerificationCubit>(),
-                  ),
-                  BlocProvider<ResetPasswordCubit>(
-                    create: (context) => getIt<ResetPasswordCubit>(),
-                  ),
-                ],
-                child: ForgetPasswordScreen(),
-              ),
-            );
-          }
-        case AppRoutes.verificationCodeScreen:
-          {
-            final email = settings.arguments as String;
-            return CupertinoPageRoute(
-              builder: (context) => MultiBlocProvider(
-                providers: [
-                  BlocProvider<ForgetPasswordCubit>(
-                    create: (context) => getIt<ForgetPasswordCubit>(),
-                  ),
-                  BlocProvider<VerificationCubit>(
-                    create: (context) => getIt<VerificationCubit>(),
-                  ),
-                  BlocProvider<ResetPasswordCubit>(
-                    create: (context) => getIt<ResetPasswordCubit>(),
-                  ),
-                ],
-                child: VerificationCodeScreen(email: email),
-              ),
-            );
-          }
-        case AppRoutes.resetPasswordScreen:
-          {
-            final email = settings.arguments as String;
-            return CupertinoPageRoute(
-              builder: (context) => MultiBlocProvider(
-                providers: [
-                  BlocProvider<ForgetPasswordCubit>(
-                    create: (context) => getIt<ForgetPasswordCubit>(),
-                  ),
-                  BlocProvider<VerificationCubit>(
-                    create: (context) => getIt<VerificationCubit>(),
-                  ),
-                  BlocProvider<ResetPasswordCubit>(
-                    create: (context) => getIt<ResetPasswordCubit>(),
-                  ),
-                ],
-                child: ResetPasswordScreen(email: email),
-              ),
-            );
-          }
-        case AppRoutes.login:
-          {
-            return CupertinoPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) => getIt<LoginBloc>(),
-                child: const LoginScreen(),
-              ),
-            );
-          }
-        case AppRoutes.register:
-          return CupertinoPageRoute(
-            builder: (context) => const RegisterScreen(),
-          );
-        case AppRoutes.exam:
-          {
-            final examId = settings.arguments as String;
-            return CupertinoPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) => getIt<ExamBloc>(),
-                child: ExamPage(examId: examId),
-              ),
-            );
-          }
-        case AppRoutes.score:
-          {
-            final Map<String, dynamic> args =
-                settings.arguments as Map<String, dynamic>;
-            return CupertinoPageRoute(
-              builder: (context) => ScorePage(
-                score: args['score'] as int,
-                total: args['total'] as int,
-                examId: args['examId'] as String?,
-                result: args['result'] as ExamResultEntity?,
-              ),
-            );
-          }
-        case AppRoutes.subjectExamDetailsScreen:
-          {
-            final modal = settings.arguments as ExamSubjectModel;
-            return CupertinoPageRoute(
-              builder: (context) => SubjectExamDetailsScreen(modal: modal),
-            );
-          }
-        case AppRoutes.explore:
-          return CupertinoPageRoute(builder: (context) => const ExplorePage());
-        case AppRoutes.profile:
-          return CupertinoPageRoute(
-            builder: (context) => const ProfileScreen(),
-          );
-        case AppRoutes.subjectExamScreen:
-          {
-            final subjectId = settings.arguments as String;
-            return CupertinoPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) => getIt<ExamSubjectCubit>(),
-                child: SubjectExamScreen(subjectId: subjectId),
-              ),
-            );
-          }
-        case AppRoutes.changePassword:
-          return CupertinoPageRoute(
-            builder: (context) => const ChangePasswordScreen(),
-          );
-        case AppRoutes.results:
-          return CupertinoPageRoute(
-            builder: (context) => const ResultsScreen(),
-          );
-        default:
-          return CupertinoPageRoute(
-            builder: (context) => ErrorPage(
-              errorMessage: "No route defined for ${settings.name}",
-            ),
-          );
-      }
-    } catch (e) {
-      return CupertinoPageRoute(
-        builder: (context) => ErrorPage(errorMessage: e.toString()),
-      );
+    switch (settings.name) {
+      case AppRoutes.forgetPasswordScreen:
+        return _buildForgetPasswordRoute();
+      case AppRoutes.verificationCodeScreen:
+        return _buildVerificationRoute(settings);
+      case AppRoutes.resetPasswordScreen:
+        return _buildResetPasswordRoute(settings);
+      case AppRoutes.login:
+        return _buildLoginRoute();
+      case AppRoutes.register:
+        return _buildRegisterRoute();
+      case AppRoutes.exam:
+        return _buildExamRoute(settings);
+      case AppRoutes.score:
+        return _buildScoreRoute(settings);
+      case AppRoutes.subjectExamDetailsScreen:
+        return _buildSubjectExamDetailsRoute(settings);
+      case AppRoutes.explore:
+        return CupertinoPageRoute(builder: (context) => const ExplorePage());
+      case AppRoutes.profile:
+        return CupertinoPageRoute(builder: (context) => const ProfileScreen());
+      case AppRoutes.subjectExamScreen:
+        return _buildSubjectExamRoute(settings);
+      case AppRoutes.changePassword:
+        return CupertinoPageRoute(builder: (context) => const ChangePasswordScreen());
+      case AppRoutes.results:
+        return CupertinoPageRoute(builder: (context) => const ResultsScreen());
+      default:
+        return CupertinoPageRoute(
+          builder: (context) => ErrorPage(
+            errorMessage: "No route defined for ${settings.name}",
+          ),
+        );
     }
+  }
+
+  static Route _buildForgetPasswordRoute() {
+    return CupertinoPageRoute(
+      builder: (context) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => getIt<ForgetPasswordCubit>()),
+          BlocProvider(create: (_) => getIt<VerificationCubit>()),
+          BlocProvider(create: (_) => getIt<ResetPasswordCubit>()),
+        ],
+        child: ForgetPasswordScreen(),
+      ),
+    );
+  }
+
+  static Route _buildVerificationRoute(RouteSettings settings) {
+    if (settings.arguments is! String) return _errorRoute("Invalid email argument");
+    final email = settings.arguments as String;
+    return CupertinoPageRoute(
+      builder: (context) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => getIt<ForgetPasswordCubit>()),
+          BlocProvider(create: (_) => getIt<VerificationCubit>()),
+          BlocProvider(create: (_) => getIt<ResetPasswordCubit>()),
+        ],
+        child: VerificationCodeScreen(email: email),
+      ),
+    );
+  }
+
+  static Route _buildResetPasswordRoute(RouteSettings settings) {
+    if (settings.arguments is! String) return _errorRoute("Invalid email argument");
+    final email = settings.arguments as String;
+    return CupertinoPageRoute(
+      builder: (context) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => getIt<ForgetPasswordCubit>()),
+          BlocProvider(create: (_) => getIt<VerificationCubit>()),
+          BlocProvider(create: (_) => getIt<ResetPasswordCubit>()),
+        ],
+        child: ResetPasswordScreen(email: email),
+      ),
+    );
+  }
+
+  static Route _buildLoginRoute() {
+    return CupertinoPageRoute(
+      builder: (context) => BlocProvider(
+        create: (_) => getIt<LoginBloc>(),
+        child: const LoginScreen(),
+      ),
+    );
+  }
+
+  static Route _buildRegisterRoute() {
+    return CupertinoPageRoute(builder: (context) => const RegisterScreen());
+  }
+
+  static Route _buildExamRoute(RouteSettings settings) {
+    if (settings.arguments is! String) return _errorRoute("Invalid examId argument");
+    final examId = settings.arguments as String;
+    return CupertinoPageRoute(
+      builder: (context) => BlocProvider(
+        create: (_) => getIt<ExamBloc>(),
+        child: ExamPage(examId: examId),
+      ),
+    );
+  }
+
+  static Route _buildScoreRoute(RouteSettings settings) {
+    if (settings.arguments is! Map<String, dynamic>) return _errorRoute("Invalid score arguments");
+    final args = settings.arguments as Map<String, dynamic>;
+    return CupertinoPageRoute(
+      builder: (context) => ScorePage(
+        score: args['score'] as int? ?? 0,
+        total: args['total'] as int? ?? 0,
+        examId: args['examId'] as String?,
+        result: args['result'] as ExamResultEntity?,
+      ),
+    );
+  }
+
+  static Route _buildSubjectExamDetailsRoute(RouteSettings settings) {
+    if (settings.arguments is! ExamSubjectModel) return _errorRoute("Invalid ExamSubjectModel argument");
+    final modal = settings.arguments as ExamSubjectModel;
+    return CupertinoPageRoute(
+      builder: (context) => SubjectExamDetailsScreen(modal: modal),
+    );
+  }
+
+  static Route _buildSubjectExamRoute(RouteSettings settings) {
+    if (settings.arguments is! String) return _errorRoute("Invalid subjectId argument");
+    final subjectId = settings.arguments as String;
+    return CupertinoPageRoute(
+      builder: (context) => BlocProvider(
+        create: (_) => getIt<ExamSubjectCubit>()..getExams(subjectId),
+        child: SubjectExamScreen(subjectId: subjectId),
+      ),
+    );
+  }
+
+  static Route _errorRoute(String message) {
+    return CupertinoPageRoute(
+      builder: (context) => ErrorPage(errorMessage: message),
+    );
   }
 }

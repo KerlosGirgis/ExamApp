@@ -15,7 +15,6 @@ abstract class ResultsApiClient {
 
   @GET('/subjects/{id}')
   Future<SubjectResponse> getSubjectById(
-    @Header('token') String token,
     @Path('id') String id,
   );
 }

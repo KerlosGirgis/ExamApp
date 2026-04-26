@@ -21,13 +21,11 @@ class _ChangePasswordService implements ChangePasswordService {
 
   @override
   Future<ChangePasswordResponse> changePassword(
-    String token,
     ChangePasswordRequest request,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(request.toJson());
     final _options = _setStreamType<ChangePasswordResponse>(

@@ -15,7 +15,6 @@ abstract class ExamApiClient {
 
   @GET(EndPoint.questions)
   Future<ExamResponseDto> getExamQuestions(
-    @Header('token') String token,
     @Query('exam') String examId,
   );
 }

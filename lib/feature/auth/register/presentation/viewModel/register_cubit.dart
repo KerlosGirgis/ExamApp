@@ -1,11 +1,10 @@
 import 'package:exam/config/base_response/base_response.dart';
-import 'package:exam/config/base_state/base_state.dart';
-import 'package:exam/feature/auth/register/data/model/register_request.dart';
 import 'package:exam/feature/auth/register/domain/useCases/register_use_case.dart';
 import 'package:exam/feature/auth/register/presentation/viewModel/register_intent.dart';
 import 'package:exam/feature/auth/register/presentation/viewModel/register_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import '../../domain/model/register_params.dart';
 
 @injectable
 class RegisterCubit extends Cubit<RegisterState> {
@@ -22,9 +21,9 @@ class RegisterCubit extends Cubit<RegisterState> {
   }
 
   Future<void> _register(DoRegisterIntent intent) async {
-    emit(state.copyWith(registerState: BaseState(isLoading: true)));
+    emit(state.copyWith(status: RegisterStatus.loading, errorMessage: null));
 
-    final request = RegisterRequest(
+    final params = RegisterParams(
       firstName: intent.firstName,
       lastName: intent.lastName,
       username: intent.username,
@@ -34,17 +33,16 @@ class RegisterCubit extends Cubit<RegisterState> {
       rePassword: intent.confirmPassword,
     );
 
-    final result = await registerUseCase(request);
+    final result = await registerUseCase(params);
 
     switch (result) {
       case SuccessResponse():
-        emit(state.copyWith(registerState: BaseState(data: result.data)));
+        emit(state.copyWith(status: RegisterStatus.success, result: result.data));
       case ErrorResponse():
-        emit(
-          state.copyWith(
-            registerState: BaseState(errorMessage: result.errorMessage),
-          ),
-        );
+        emit(state.copyWith(
+          status: RegisterStatus.error,
+          errorMessage: result.errorMessage,
+        ));
     }
   }
 }

@@ -13,5 +13,5 @@ abstract class ExploreService {
   factory ExploreService(Dio dio) = _ExploreService;
 
   @GET(AppEndPoints.subjectEndpoint)
-  Future<SubjectsResponseModel> getAllSubjects(@Header('token') String token);
+  Future<SubjectsResponseModel> getAllSubjects();
 }

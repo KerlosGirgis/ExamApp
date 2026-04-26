@@ -1,10 +1,8 @@
-
-
 import 'package:exam/config/base_response/base_response.dart';
-import 'package:exam/feature/profile/data/models/request/edit_profile_request.dart';
 import 'package:exam/feature/profile/domain/models/user_data_model.dart';
+import '../models/edit_profile_params.dart';
 
 abstract class ProfileRepoContract {
   Future<BaseResponse<UserDataModel>> getProfile();
-  Future<BaseResponse<UserDataModel>> editProfile(EditProfileRequest request);
+  Future<BaseResponse<UserDataModel>> editProfile(EditProfileParams params);
 }

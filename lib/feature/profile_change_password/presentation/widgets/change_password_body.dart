@@ -78,28 +78,23 @@ class _ChangePasswordBodyState extends State<ChangePasswordBody> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<ChangePasswordCubit, ChangePasswordState>(
-      listenWhen: (prev, curr) =>
-          prev.changePasswordState?.isSuccess !=
-              curr.changePasswordState?.isSuccess ||
-          prev.changePasswordState?.errorMessage !=
-              curr.changePasswordState?.errorMessage,
+      listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
-        final cps = state.changePasswordState;
-        if (cps?.isSuccess ?? false) {
+        if (state.status == ChangePasswordStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                cps!.data?.message ?? AppTextConstants.passwordChangedSuccess,
+                state.result?.message ?? AppTextConstants.passwordChangedSuccess,
               ),
               backgroundColor: Colors.green,
             ),
           );
           Navigator.of(context).pop();
-        } else if (cps?.isError ?? false) {
+        } else if (state.status == ChangePasswordStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                cps!.errorMessage ?? AppTextConstants.passwordChangedError,
+                state.errorMessage ?? AppTextConstants.passwordChangedError,
               ),
               backgroundColor: ColorManager.errorColor,
             ),
@@ -196,12 +191,9 @@ class _ChangePasswordBodyState extends State<ChangePasswordBody> {
               ),
               const SizedBox(height: 48),
               BlocBuilder<ChangePasswordCubit, ChangePasswordState>(
-                buildWhen: (prev, curr) =>
-                    prev.changePasswordState?.isLoading !=
-                    curr.changePasswordState?.isLoading,
+                buildWhen: (prev, curr) => prev.status != curr.status,
                 builder: (context, state) {
-                  final isLoading =
-                      state.changePasswordState?.isLoading ?? false;
+                  final isLoading = state.status == ChangePasswordStatus.loading;
                   return SizedBox(
                     width: double.infinity,
                     height: 56,

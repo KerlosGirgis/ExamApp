@@ -37,11 +37,10 @@ class _ResultsApiClient implements ResultsApiClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<SubjectResponse> getSubjectById(String token, String id) async {
+  Future<SubjectResponse> getSubjectById(String id) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<SubjectResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)

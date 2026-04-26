@@ -1,5 +1,4 @@
 import 'package:exam/config/base_response/base_response.dart';
-import 'package:exam/config/base_state/base_state.dart';
 import 'package:exam/feature/explore/domain/model/subject_entity.dart';
 import 'package:exam/feature/explore/domain/usecase/subjects_use_case.dart';
 import 'package:exam/feature/explore/presentation/view_model/explore_intent.dart';
@@ -27,28 +26,33 @@ class ExploreCubit extends Cubit<ExploreStates> {
   }
 
   Future<void> _loadSubjectsData() async {
-    emit(state.copyWith(exploreState: BaseState(isLoading: true)));
+    emit(state.copyWith(status: ExploreStatus.loading));
 
     final result = await _subjectsUsecase.call();
 
     switch (result) {
       case SuccessResponse():
         allSubjects = result.data;
-        emit(state.copyWith(exploreState: BaseState(data: allSubjects)));
+        emit(state.copyWith(
+          status: ExploreStatus.success,
+          subjects: allSubjects,
+        ));
         break;
       case ErrorResponse():
-        emit(
-          state.copyWith(
-            exploreState: BaseState(errorMessage: result.errorMessage),
-          ),
-        );
+        emit(state.copyWith(
+          status: ExploreStatus.error,
+          errorMessage: result.errorMessage,
+        ));
         break;
     }
   }
 
   void _filterSubjects(String keyword) {
     if (keyword.isEmpty) {
-      emit(state.copyWith(exploreState: BaseState(data: allSubjects)));
+      emit(state.copyWith(
+        status: ExploreStatus.success,
+        subjects: allSubjects,
+      ));
       return;
     }
     final filtered = allSubjects
@@ -58,6 +62,9 @@ class ExploreCubit extends Cubit<ExploreStates> {
               subject.name!.toLowerCase().contains(keyword.toLowerCase()),
         )
         .toList();
-    emit(state.copyWith(exploreState: BaseState(data: filtered)));
+    emit(state.copyWith(
+      status: ExploreStatus.success,
+      subjects: filtered,
+    ));
   }
 }

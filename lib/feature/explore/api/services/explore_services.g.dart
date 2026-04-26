@@ -20,11 +20,10 @@ class _ExploreService implements ExploreService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<SubjectsResponseModel> getAllSubjects(String token) async {
+  Future<SubjectsResponseModel> getAllSubjects() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'token': token};
-    _headers.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<SubjectsResponseModel>(
       Options(method: 'GET', headers: _headers, extra: _extra)

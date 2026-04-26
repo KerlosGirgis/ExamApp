@@ -39,11 +39,11 @@ Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
     <String, dynamic>{
       '_id': instance.id,
       'question': instance.question,
-      'answers': instance.answers,
+      'answers': instance.answers?.map((e) => e.toJson()).toList(),
       'type': instance.type,
       'correct': instance.correct,
       'subject': instance.subject,
-      'exam': instance.exam,
+      'exam': instance.exam?.toJson(),
       'createdAt': instance.createdAt,
     };
 

@@ -13,11 +13,9 @@ class RegisterBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<RegisterCubit, RegisterState>(
-      listenWhen: (prev, curr) =>
-          prev.registerState?.isSuccess != curr.registerState?.isSuccess ||
-          prev.registerState?.errorMessage != curr.registerState?.errorMessage,
+      listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
-        if (state.registerState?.isSuccess == true) {
+        if (state.status == RegisterStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(AppTextConstants.signupSuccess),
@@ -28,11 +26,11 @@ class RegisterBody extends StatelessWidget {
             AppRoutes.explore,
             (route) => false,
           );
-        } else if (state.registerState?.isError == true) {
+        } else if (state.status == RegisterStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                state.registerState?.errorMessage ?? AppTextConstants.genericError,
+                state.errorMessage ?? AppTextConstants.genericError,
               ),
               backgroundColor: ColorManager.errorColor,
             ),

@@ -1,25 +1,33 @@
-import '../../../../../config/base_state/base_state.dart';
+import 'package:equatable/equatable.dart';
 import '../../domain/entities/user_entity.dart';
 
-class LoginState extends BaseState<(User, String)> {
-  LoginState({
-    super.isLoading,
-    super.errorMessage,
-    super.data,
+enum LoginStatus { initial, loading, success, error }
+
+class LoginState extends Equatable {
+  final LoginStatus status;
+  final (User, String)? result;
+  final String? errorMessage;
+
+  const LoginState({
+    this.status = LoginStatus.initial,
+    this.result,
+    this.errorMessage,
   });
 
-  factory LoginState.initial() => LoginState();
+  factory LoginState.initial() => const LoginState();
 
-  @override
   LoginState copyWith({
-    bool? isLoadingParam,
-    String? errorMessageParam,
-    (User, String)? dataParam,
+    LoginStatus? status,
+    (User, String)? result,
+    String? errorMessage,
   }) {
     return LoginState(
-      isLoading: isLoadingParam ?? isLoading,
-      errorMessage: errorMessageParam ?? errorMessage,
-      data: dataParam ?? data,
+      status: status ?? this.status,
+      result: result ?? this.result,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [status, result, errorMessage];
 }

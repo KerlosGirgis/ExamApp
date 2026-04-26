@@ -1,5 +1,4 @@
 import 'package:exam/config/base_response/base_response.dart';
-import 'package:exam/config/base_state/base_state.dart';
 import 'package:exam/feature/profile_change_password/domain/usecase/change_password_use_case.dart';
 import 'package:exam/feature/profile_change_password/presentation/view_model/change_password_intent.dart';
 import 'package:exam/feature/profile_change_password/presentation/view_model/change_password_state.dart';
@@ -30,7 +29,7 @@ class ChangePasswordCubit extends Bloc<ChangePasswordIntent, ChangePasswordState
     Emitter<ChangePasswordState> emit,
     ChangePasswordButtonPressed intent,
   ) async {
-    emit(state.copyWith(changePasswordState: BaseState(isLoading: true)));
+    emit(state.copyWith(status: ChangePasswordStatus.loading, errorMessage: null));
 
     final result = await _changePasswordUseCase(
       oldPassword: intent.oldPassword,
@@ -40,14 +39,13 @@ class ChangePasswordCubit extends Bloc<ChangePasswordIntent, ChangePasswordState
 
     switch (result) {
       case SuccessResponse():
-        emit(state.copyWith(changePasswordState: BaseState(data: result.data)));
+        emit(state.copyWith(status: ChangePasswordStatus.success, result: result.data));
         break;
       case ErrorResponse():
-        emit(
-          state.copyWith(
-            changePasswordState: BaseState(errorMessage: result.errorMessage),
-          ),
-        );
+        emit(state.copyWith(
+          status: ChangePasswordStatus.error,
+          errorMessage: result.errorMessage,
+        ));
         break;
     }
   }

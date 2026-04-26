@@ -18,7 +18,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     LoginSubmitted event,
     Emitter<LoginState> emit,
   ) async {
-    emit(state.copyWith(isLoadingParam: true, errorMessageParam: null));
+    emit(state.copyWith(status: LoginStatus.loading, errorMessage: null));
 
     final result = await loginUseCase(
       event.email,
@@ -27,15 +27,15 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     );
 
     switch (result) {
-      case SuccessResponse(data: var data):
+      case SuccessResponse():
         emit(state.copyWith(
-          isLoadingParam: false,
-          dataParam: data,
+          status: LoginStatus.success,
+          result: result.data,
         ));
-      case ErrorResponse(errorMessage: var message):
+      case ErrorResponse():
         emit(state.copyWith(
-          isLoadingParam: false,
-          errorMessageParam: message,
+          status: LoginStatus.error,
+          errorMessage: result.errorMessage,
         ));
     }
   }

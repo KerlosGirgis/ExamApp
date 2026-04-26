@@ -15,7 +15,6 @@ abstract class ChangePasswordService {
 
   @PATCH(AppEndPoints.changePassword)
   Future<ChangePasswordResponse> changePassword(
-    @Header('token') String token,
     @Body() ChangePasswordRequest request,
   );
 }

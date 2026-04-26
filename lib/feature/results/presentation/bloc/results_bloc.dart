@@ -10,7 +10,7 @@ class ResultsBloc extends Bloc<ResultsEvent, ResultsState> {
   final GetSavedExamsUseCase _getSavedExamsUseCase;
 
   ResultsBloc(this._getSavedExamsUseCase)
-      : super(ResultsState()) {
+      : super(const ResultsState()) {
     on<LoadResultsEvent>(_onLoadResults);
   }
 
@@ -18,15 +18,21 @@ class ResultsBloc extends Bloc<ResultsEvent, ResultsState> {
     LoadResultsEvent event,
     Emitter<ResultsState> emit,
   ) async {
-    emit(state.copyWith(isLoadingParam: true, errorMessageParam: null));
+    emit(state.copyWith(status: ResultsStatus.loading, errorMessage: null));
 
     final result = await _getSavedExamsUseCase();
 
     switch (result) {
       case SuccessResponse(data: var data):
-        emit(state.copyWith(isLoadingParam: false, resultsParam: data));
+        emit(state.copyWith(
+          status: ResultsStatus.success,
+          results: data,
+        ));
       case ErrorResponse(errorMessage: var message):
-        emit(state.copyWith(isLoadingParam: false, errorMessageParam: message));
+        emit(state.copyWith(
+          status: ResultsStatus.error,
+          errorMessage: message,
+        ));
     }
   }
 }

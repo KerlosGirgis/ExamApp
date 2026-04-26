@@ -19,13 +19,13 @@ class VerificationCodeScreen extends StatelessWidget {
       backgroundColor: const Color(0xffF8F9FB),
       body: BlocConsumer<VerificationCubit, VerificationState>(
         listener: (context, state) {
-          if (state.isSuccess) {
+          if (state.status == VerificationStatus.success) {
             Navigator.pushNamed(
               context,
               AppRoutes.resetPasswordScreen,
               arguments: email,
             );
-          } else if (state.hasError) {
+          } else if (state.status == VerificationStatus.error) {
             cubit.pinController.clear();
           }
         },
@@ -59,12 +59,12 @@ class VerificationCodeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 48),
                       CustomPinInput(cubit: cubit, state: state),
-                      if (state.hasError) Padding(
+                      if (state.status == VerificationStatus.error) Padding(
                         padding: const EdgeInsets.only(top: 16.0),
                         child: CustomInvalidCode(state: state),
                       ),
                       const SizedBox(height: 32),
-                      if (state.isLoading)
+                      if (state.status == VerificationStatus.loading)
                         const Center(child: CircularProgressIndicator(color: ColorManager.primeColor))
                       else
                         CustomResendRow(onTap: () {}),

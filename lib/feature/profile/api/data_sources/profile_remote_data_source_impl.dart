@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:exam/config/base_response/base_response.dart';
-import 'package:exam/core/storage/secure_storage.dart';
 import 'package:exam/feature/profile/api/profile_api_client/profile_api_client.dart';
 import 'package:exam/feature/profile/data/data_sources/profile_remote_data_source_contract.dart';
 import 'package:exam/feature/profile/data/models/request/edit_profile_request.dart';
@@ -10,29 +9,14 @@ import 'package:injectable/injectable.dart';
 
 @Injectable(as: ProfileRemoteDataSourceContract)
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSourceContract {
-  static const String _tokenKey = 'auth_token';
-
   final ProfileApiClient _profileApiClient;
-  final SecureStorage _secureStorage;
 
-  ProfileRemoteDataSourceImpl(this._profileApiClient, this._secureStorage);
-
-  Future<String> _requireToken() async {
-    final token = await _secureStorage.getToken(key: _tokenKey);
-    if (token == null || token.isEmpty) {
-      throw DioException(
-        requestOptions: RequestOptions(),
-        message: 'User token not found',
-      );
-    }
-    return token;
-  }
+  ProfileRemoteDataSourceImpl(this._profileApiClient);
 
   @override
   Future<BaseResponse<UserDataDto>> getProfile() async {
     try {
-      final token = await _requireToken();
-      final response = await _profileApiClient.getUserProfile(token);
+      final response = await _profileApiClient.getUserProfile();
       return SuccessResponse<UserDataDto>(data: response.user!);
     } catch (e) {
       if (e is DioException) {
@@ -55,8 +39,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSourceContract {
     EditProfileRequest request,
   ) async {
     try {
-      final token = await _requireToken();
-      final response = await _profileApiClient.editProfile(token, request);
+      final response = await _profileApiClient.editProfile(request);
       return SuccessResponse<UserDataDto>(data: response.user!);
     } catch (e) {
       if (e is DioException) {

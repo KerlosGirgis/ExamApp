@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import '../../../results/domain/models/exam_result_entity.dart';
 import '../repo/exam_repo_contract.dart';
 
 @injectable
@@ -7,7 +8,7 @@ class StoreExamResultUseCase {
 
   StoreExamResultUseCase(this._repository);
 
-  Future<void> call(Map<String, dynamic> result) async {
+  Future<void> call(ExamResultEntity result) async {
     return await _repository.saveExamResult(result);
   }
 }
